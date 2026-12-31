@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProxySpeed TOTOLINK-OS | Cổng quản trị &amp; Firmware ESP32-C5</title>
+  <meta name="description" content="Hệ thống thu phát Wi-Fi kiểu TOTOLINK chạy trên ESP32-C5 (2.4GHz/5GHz), lập trình bằng Arduino IDE, lưu trữ GitHub và tên miền proxyspeed.click.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <div class="backdrop" id="backdrop" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <span class="brand-dot">PS</span>
+      <div>
+        <strong>PROXYSPEED</strong>
+        <small>TOTOLINK-OS &bull; proxyspeed.click</small>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" data-page="dashboard" onclick="goPage('dashboard')"><span class="nav-ico">&#9635;</span>Tổng quan hệ thống</div>
+      <div class="nav-item" data-page="quick" onclick="goPage('quick')"><span class="nav-ico">&#9889;</span>Cài đặt nhanh</div>
+      <div class="nav-item" data-page="sta" onclick="goPage('sta')"><span class="nav-ico">&#128246;</span>Thu sóng Wi-Fi (STA)</div>
+      <div class="nav-item" data-page="ap" onclick="goPage('ap')"><span class="nav-ico">&#128225;</span>Phát sóng Wi-Fi (AP)</div>
+      <div class="nav-item" data-page="clients" onclick="goPage('clients')"><span class="nav-ico">&#128187;</span>Thiết bị kết nối</div>
+      <div class="nav-item" data-page="domain" onclick="goPage('domain')"><span class="nav-ico">&#9729;</span>Tên miền &amp; GitHub</div>
+      <div class="nav-item" data-page="arduino" onclick="goPage('arduino')"><span class="nav-ico">&#128295;</span>Nạp code Arduino</div>
+    </nav>
+    <div class="sb-foot">
+      Domain: <a href="https://proxyspeed.click">proxyspeed.click</a><br>
+      Hardware: ESP32-C5 (2.4G / 5G)<br>
+      FW: <span id="sbVer">v1.1.0</span> &bull; Web UI v1.1.0
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="tb-left">
+        <button class="menu-btn" onclick="toggleMenu()">&#9776;</button>
+        <div class="tb-title" id="pageTitle">Tổng quan hệ thống</div>
+      </div>
+      <div class="tb-right">
+        <span class="pill blue" id="topMode">Chế độ: Demo Web</span>
+        <span class="pill ok" id="topSta"><i class="dot"></i>STA: Đã kết nối</span>
+        <button class="btn btn-outline btn-sm" onclick="refreshAll()">&#8635; Làm mới</button>
+      </div>
+    </header>
+
+    <div class="mode-banner">
+      <div>
+        <strong>Cổng GitHub Pages (proxyspeed.click)</strong> — Bạn đang xem giao diện TOTOLINK-OS chạy thử trực tiếp trên trình duyệt. Khi kết nối Wi-Fi <code>TOTOLINK_ProxySpeed_C5</code>, mở trang điều khiển thực tế trên ESP32-C5:
+      </div>
+      <div class="mode-actions">
+        <a class="btn btn-light btn-sm" href="http://192.168.4.1" target="_blank" rel="noopener">Mở 192.168.4.1</a>
+        <a class="btn btn-light btn-sm" href="http://proxyspeed.local" target="_blank" rel="noopener">Mở proxyspeed.local</a>
+        <a class="btn btn-light btn-sm" href="esp32_ui.html" target="_blank" rel="noopener">Xem UI gốc ESP32</a>
+      </div>
+    </div>
+
+    <main class="content">
+      <!-- TRANG 1: TỔNG QUAN -->
+      <section class="page active" id="page-dashboard">
+        <div class="card">
+          <div class="card-head">
+            <h3>Sơ đồ mạng Thu &amp; Phát (Repeater Topology)</h3>
+            <span class="pill ok" id="naptBadge">NAPT Chia sẻ Internet: BẬT</span>
+          </div>
+          <div class="card-body">
+            <div class="topo">
+              <div class="topo-node">
+                <div class="topo-icon">&#128241;</div>
+                <strong>Thiết bị con</strong>
+                <small id="topoClients">3 thiết bị</small>
+              </div>
+              <div class="topo-line up"><span>Wi-Fi AP</span></div>
+              <div class="topo-node active-node">
+                <div class="topo-icon">&#128225;</div>
+                <strong>ESP32-C5</strong>
+                <small id="topoApIp">192.168.4.1</small>
+              </div>
+              <div class="topo-line up" id="topoStaLine"><span id="topoRssi">-54 dBm &bull; 5G</span></div>
+              <div class="topo-node">
+                <div class="topo-icon">&#127760;</div>
+                <strong>Router gốc</strong>
+                <small id="topoStaSsid">VNPT_Fiber_5G</small>
+              </div>
+              <div class="topo-line up" id="topoNetLine"><span id="topoNetState">Internet OK</span></div>
+              <div class="topo-node">
+                <div class="topo-icon">&#9729;</div>
+                <strong>Internet</strong>
+                <small>proxyspeed.click</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="kpi">
+            <div class="kpi-label">TÍN HIỆU THU (STA)</div>
+            <div class="kpi-val" id="kpiRssi">-54 dBm</div>
+            <div class="kpi-sub" id="kpiStaSub">Chất lượng 92% &bull; Kênh 36</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">MẠNG PHÁT LẠI (AP)</div>
+            <div class="kpi-val" id="kpiApSsid" style="font-size:15.5px">TOTOLINK_ProxySpeed_C5</div>
+            <div class="kpi-sub" id="kpiApSub">192.168.4.1 &bull; proxyspeed.local</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">THIẾT BỊ ĐANG DÙNG</div>
+            <div class="kpi-val" id="kpiClients">3</div>
+            <div class="kpi-sub" id="kpiMaxConn">Tối đa 8 thiết bị</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">HOẠT ĐỘNG / RAM TRỐNG</div>
+            <div class="kpi-val" id="kpiUptime">02:18:45</div>
+            <div class="kpi-sub" id="kpiHeap">RAM trống 248 KB &bull; 240 MHz</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Trạng thái Thu sóng (WAN / STA)</h3>
+              <button class="btn btn-primary btn-sm" onclick="goPage('sta')">Đổi mạng</button>
+            </div>
+            <div class="card-body"><table class="kv" id="kvSta"></table></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3>Trạng thái Phát sóng (SoftAP / NAPT)</h3>
+              <button class="btn btn-primary btn-sm" onclick="goPage('ap')">Cài đặt AP</button>
+            </div>
+            <div class="card-body"><table class="kv" id="kvAp"></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANG 2: CÀI ĐẶT NHANH -->
+      <section class="page" id="page-quick">
+        <div class="card">
+          <div class="card-head"><h3>Thiết lập Nhanh Repeater (3 bước kiểu TOTOLINK)</h3></div>
+          <div class="card-body">
+            <div class="steps">
+              <div class="step cur" id="qStep1">1. Quét &amp; Chọn mạng gốc</div>
+              <div class="step" id="qStep2">2. Đặt mật khẩu &amp; Tên phát lại</div>
+              <div class="step" id="qStep3">3. Áp dụng &amp; Khởi động lại</div>
+            </div>
+
+            <div id="qPane1">
+              <div class="row-inline" style="margin-bottom:12px">
+                <button class="btn btn-primary" onclick="scanNetworks('quick')">&#128269; Quét Wi-Fi 2.4G / 5G</button>
+                <span class="pill blue" id="qScanHint">Chế độ mô phỏng</span>
+              </div>
+              <div class="table-wrap">
+                <table class="tbl">
+                  <thead><tr><th>Tên Wi-Fi (SSID)</th><th>Băng tần</th><th>Kênh</th><th>Tín hiệu</th><th>Bảo mật</th><th></th></tr></thead>
+                  <tbody id="quickScanBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="qPane2" class="hidden">
+              <div class="grid-2">
+                <div>
+                  <div class="form-group"><label>Mạng Wi-Fi gốc cần thu</label><input id="qStaSsid" class="form-control" readonly></div>
+                  <div class="form-group"><label>Mật khẩu mạng Wi-Fi gốc</label><input id="qStaPass" class="form-control" type="password" placeholder="Nhập mật khẩu"></div>
+                  <div class="form-group">
+                    <label>Chế độ băng tần (ESP32-C5)</label>
+                    <select id="qBand" class="form-control">
+                      <option value="0">Auto (2.4 GHz / 5 GHz)</option>
+                      <option value="1">Chỉ 2.4 GHz</option>
+                      <option value="2">Chỉ 5 GHz</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <div class="form-group"><label>Tên Wi-Fi phát lại mới</label><input id="qApSsid" class="form-control" maxlength="32"></div>
+                  <div class="form-group"><label>Mật khẩu Wi-Fi phát lại (tối thiểu 8 ký tự)</label><input id="qApPass" class="form-control" type="password" placeholder="12345678"></div>
+                </div>
+              </div>
+              <div class="row-inline">
+                <button class="btn btn-outline" onclick="quickSetStep(1)">&larr; Chọn lại</button>
+                <button class="btn btn-ok" onclick="submitQuickSetup()">&#10004; Áp dụng cấu hình</button>
+              </div>
+            </div>
+
+            <div id="qPane3" class="hidden" style="text-align:center;padding:24px 10px">
+              <div style="font-size:44px;color:var(--ok)">&#10004;</div>
+              <h3 style="margin:8px 0">Cấu hình mẫu đã được cập nhật!</h3>
+              <p style="color:var(--muted)">Trên ESP32-C5 thực tế, thiết bị sẽ tự khởi động lại trong ~10 giây và phát Wi-Fi mới kèm Internet qua NAPT.</p>
+              <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="quickSetStep(1);goPage('dashboard')">Xem Tổng quan</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANG 3: THU SÓNG (STA) -->
+      <section class="page" id="page-sta">
+        <div class="card">
+          <div class="card-head">
+            <h3>Quét &amp; Bắt sóng Wi-Fi gốc (2.4 GHz / 5 GHz)</h3>
+            <div class="row-inline">
+              <button class="btn btn-outline btn-sm" onclick="filterScan('all')">Tất cả</button>
+              <button class="btn btn-outline btn-sm" onclick="filterScan('2.4G')">2.4 GHz</button>
+              <button class="btn btn-outline btn-sm" onclick="filterScan('5G')">5 GHz</button>
+              <button class="btn btn-primary btn-sm" onclick="scanNetworks('sta')">&#128269; Quét mạng</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead><tr><th>Tên mạng (SSID)</th><th>BSSID</th><th>Băng tần</th><th>Kênh</th><th>Tín hiệu</th><th>Mã hóa</th><th>Chọn</th></tr></thead>
+                <tbody id="staScanBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Kết nối thủ công tới mạng Wi-Fi gốc</h3></div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="form-group"><label>Tên Wi-Fi (SSID)</label><input id="staSsid" class="form-control" value="VNPT_Fiber_5G"></div>
+              <div class="form-group"><label>Mật khẩu Wi-Fi gốc</label><input id="staPass" class="form-control" type="password" placeholder="Nhập mật khẩu"></div>
+              <div class="form-group">
+                <label>Băng tần ưu tiên (ESP32-C5)</label>
+                <select id="staBand" class="form-control">
+                  <option value="0">Auto (2.4G / 5G)</option>
+                  <option value="1">2.4 GHz Only</option>
+                  <option value="2">5 GHz Only</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Tùy chọn</label>
+                <label style="display:flex;align-items:center;gap:8px;padding-top:8px;font-weight:500"><input id="staAuto" type="checkbox" class="chk" checked> Tự động kết nối lại</label>
+              </div>
+            </div>
+            <div class="row-inline">
+              <button class="btn btn-primary" onclick="connectStaDemo()">&#128279; Lưu &amp; Kết nối</button>
+              <button class="btn btn-danger" onclick="disconnectStaDemo()">Ngắt kết nối STA</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANG 4: PHÁT SÓNG (AP) -->
+      <section class="page" id="page-ap">
+        <div class="card">
+          <div class="card-head"><h3>Cấu hình phát lại Wi-Fi (SoftAP) &amp; Chia sẻ Internet (NAPT)</h3></div>
+          <div class="card-body">
+            <div class="grid-2">
+              <div class="form-group"><label>Tên Wi-Fi phát ra (AP SSID)</label><input id="apSsid" class="form-control" value="TOTOLINK_ProxySpeed_C5"></div>
+              <div class="form-group"><label>Mật khẩu Wi-Fi phát lại</label><input id="apPass" class="form-control" type="password" placeholder="12345678"></div>
+              <div class="form-group"><label>Kênh phát (Channel)</label><input id="apChannel" class="form-control" type="number" min="1" max="165" value="1"></div>
+              <div class="form-group"><label>Số thiết bị tối đa (1–10)</label><input id="apMax" class="form-control" type="number" min="1" max="10" value="8"></div>
+            </div>
+            <div class="switch-row">
+              <div><strong>Bật chia sẻ Internet (NAT / NAPT)</strong><small>Cho phép thiết bị con dùng Internet qua đường truyền STA của ESP32-C5</small></div>
+              <input type="checkbox" id="apNapt" class="chk" checked>
+            </div>
+            <div class="switch-row">
+              <div><strong>Ẩn tên Wi-Fi (Hidden SSID)</strong><small>Tăng riêng tư cho mạng phát lại</small></div>
+              <input type="checkbox" id="apHidden" class="chk">
+            </div>
+            <div style="margin-top:16px">
+              <button class="btn btn-primary" onclick="saveApDemo()">&#128190; Lưu cấu hình AP</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANG 5: THIẾT BỊ KẾT NỐI -->
+      <section class="page" id="page-clients">
+        <div class="card">
+          <div class="card-head">
+            <h3>Danh sách thiết bị đang kết nối vào ESP32-C5</h3>
+            <button class="btn btn-primary btn-sm" onclick="renderClients()">&#8635; Làm mới</button>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead><tr><th>#</th><th>Địa chỉ IP</th><th>Địa chỉ MAC</th><th>Tín hiệu (RSSI)</th><th>Trạng thái</th></tr></thead>
+                <tbody id="clientsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANG 6: TÊN MIỀN & GITHUB -->
+      <section class="page" id="page-domain">
+        <div class="alert">
+          <strong>Cách hoạt động với tên miền <code>proxyspeed.click</code>:</strong>
+          Do ESP32-C5 chạy sau mạng Wi-Fi gia đình (không có IP công cộng tĩnh), tên miền <strong>proxyspeed.click</strong> sẽ trỏ qua <strong>Cloudflare DNS &rarr; GitHub Pages</strong> để làm cổng web công khai, lưu trữ mã nguồn, sao lưu cấu hình và cung cấp file cập nhật <strong>OTA Firmware (<code>version.json</code>)</strong> cho ESP32-C5. Khi cấu hình sóng Wi-Fi trực tiếp trên mạch, bạn truy cập <code>http://192.168.4.1</code> hoặc <code>http://proxyspeed.local</code>.
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>1. Cấu hình bản ghi DNS trên Cloudflare (cho proxyspeed.click)</h3>
+            <button class="btn btn-primary btn-sm" onclick="copyDnsRecords()">&#128203; Sao chép toàn bộ</button>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead><tr><th>Loại (Type)</th><th>Tên (Name)</th><th>Nội dung (Content)</th><th>Proxy status</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge b-5g">A</span></td><td><code>@</code></td><td><code>185.199.108.153</code></td><td>DNS only (mây xám)</td></tr>
+                  <tr><td><span class="badge b-5g">A</span></td><td><code>@</code></td><td><code>185.199.109.153</code></td><td>DNS only (mây xám)</td></tr>
+                  <tr><td><span class="badge b-5g">A</span></td><td><code>@</code></td><td><code>185.199.110.153</code></td><td>DNS only (mây xám)</td></tr>
+                  <tr><td><span class="badge b-5g">A</span></td><td><code>@</code></td><td><code>185.199.111.153</code></td><td>DNS only (mây xám)</td></tr>
+                  <tr><td><span class="badge b-24">CNAME</span></td><td><code>www</code></td><td><code>machvanthuong06-cmd.github.io</code></td><td>DNS only (mây xám)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:10px">
+              Nameserver Cloudflare hiện tại của bạn: <code>jim.ns.cloudflare.com</code> &amp; <code>mckenzie.ns.cloudflare.com</code>
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>2. Đẩy mã nguồn lên GitHub</h3></div>
+            <div class="card-body">
+              <div class="code-box">git init
+git add .
+git commit -m "ProxySpeed TOTOLINK-OS ESP32-C5 v1.0.0"
+git branch -M main
+git remote add origin https://github.com/machvanthuong06-cmd/proxyspeed-totolink-esp32c5.git
+git push -u origin main</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>3. Kiểm tra version.json OTA trực tuyến</h3></div>
+            <div class="card-body">
+              <p style="font-size:13px;color:var(--muted);margin-bottom:10px">ESP32-C5 sẽ đọc file <code>https://proxyspeed.click/version.json</code> để tự phát hiện phiên bản firmware mới trên GitHub Releases.</p>
+              <button class="btn btn-primary btn-sm" onclick="checkLiveManifest()">&#128269; Đọc version.json hiện tại</button>
+              <div id="manifestOut" class="code-box" style="margin-top:10px">Nhấn nút trên để kiểm tra...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANG 7: ARDUINO IDE -->
+      <section class="page" id="page-arduino">
+        <div class="card">
+          <div class="card-head"><h3>Hướng dẫn nạp code ESP32-C5 bằng Arduino IDE</h3></div>
+          <div class="card-body">
+            <ol class="note-list">
+              <li>Mở <strong>Arduino IDE 2.x</strong> &rarr; vào <code>File &gt; Preferences</code> &rarr; thêm URL vào <em>Additional boards manager URLs</em>:<br>
+                <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code>
+              </li>
+              <li>Vào <code>Tools &gt; Board &gt; Boards Manager</code>, tìm <strong>esp32</strong> (bởi Espressif Systems) và cài phiên bản <strong>&ge; 3.2.0</strong> (khuyến nghị <strong>3.3.x</strong> trở lên để hỗ trợ ESP32-C5 đầy đủ).</li>
+              <li>Mở file <code>firmware/ProxySpeed_ESP32C5/ProxySpeed_ESP32C5.ino</code> (đảm bảo cùng thư mục có <code>config.h</code> và <code>web_ui.h</code>).</li>
+              <li>Trong <code>config.h</code>, sửa <code>GITHUB_OWNER</code> thành username GitHub của bạn (nếu dùng OTA qua GitHub Releases).</li>
+              <li>Chọn cấu hình biên dịch:
+                <div class="code-box" style="margin-top:8px">Board            : ESP32C5 Dev Module
+USB CDC On Boot  : Enabled (nếu dùng cổng USB native)
+Flash Size       : 4MB (hoặc 8MB tùy bo)
+Partition Scheme : Default 4MB with spiffs (hoặc Minimal SPIFFS / OTA)
+Upload Speed     : 921600</div>
+              </li>
+              <li>Không cần cài thêm bất kỳ thư viện ngoài nào! Nhấn <strong>Upload (&rarr;)</strong> để nạp vào ESP32-C5.</li>
+              <li>Sau khi nạp xong, kết nối điện thoại/máy tính vào Wi-Fi <code>TOTOLINK_ProxySpeed_C5</code> (mật khẩu <code>12345678</code>) và mở trình duyệt vào <strong>http://192.168.4.1</strong> (tài khoản mặc định: <code>admin / admin</code>).</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Lưu ý kỹ thuật cho ESP32-C5 (Dual-Band)</h3></div>
+          <div class="card-body">
+            <ul class="note-list">
+              <li>ESP32-C5 hỗ trợ cả <strong>2.4 GHz &amp; 5 GHz (Wi-Fi 6)</strong> nhưng chỉ có <strong>1 radio vô tuyến</strong>. Khi chạy đồng thời thu &amp; phát (AP+STA), hãy để chế độ băng tần <strong>Auto</strong> để đạt độ ổn định cao nhất.</li>
+              <li>Khi ESP32-C5 chưa kết nối mạng gốc, Captive Portal DNS tự bật để đưa bạn thẳng vào trang cài đặt. Khi đã có Internet qua <strong>NAPT</strong>, firmware tự tắt DNS hijacking để thiết bị con truy cập Internet bình thường.</li>
+              <li>Để tạo file <code>.bin</code> đăng lên <strong>GitHub Releases</strong> phục vụ OTA: trong Arduino IDE chọn <code>Sketch &gt; Export Compiled Binary</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
