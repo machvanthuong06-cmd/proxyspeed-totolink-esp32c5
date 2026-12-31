@@ -1,0 +1,17 @@
+# Arduino build outputs
+*.elf
+*.map
+*.bin
+build/
+build_c5/
+.arduino/
+
+# Local secret / private backups
+backup/private-*.json
+*.local.h
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
