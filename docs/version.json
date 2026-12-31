@@ -1,0 +1,9 @@
+{
+  "version": "1.1.0",
+  "web_version": "1.1.0",
+  "model": "PS-C5 (ESP32-C5)",
+  "released": "2026-12-31",
+  "firmware_url": "https://github.com/machvanthuong06-cmd/proxyspeed-totolink-esp32c5/releases/latest/download/ProxySpeed_ESP32C5.ino.bin",
+  "web_ui_url": "https://proxyspeed.click/esp32_ui.html",
+  "notes": "v1.1.0: Hỗ trợ nâng cấp Web UI nóng từ GitHub (LittleFS), upload file .html, Nhật ký hệ thống, Kiểm tra Internet/DNS, chỉnh công suất TX Power, tự khởi động lại định kỳ và chế độ Sáng/Tối."
+}
