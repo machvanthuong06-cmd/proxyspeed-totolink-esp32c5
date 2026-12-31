@@ -1,0 +1,20 @@
+{
+  "device": "PS-C5 (ESP32-C5)",
+  "version": "1.1.0",
+  "web_version": "1.1.0",
+  "domain": "proxyspeed.click",
+  "sta_ssid": "TEN_WIFI_GOC_CUA_BAN",
+  "sta_auto_reconnect": true,
+  "ap_ssid": "TOTOLINK_ProxySpeed_C5",
+  "ap_channel": 1,
+  "ap_max": 8,
+  "ap_hidden": false,
+  "napt_enabled": true,
+  "band_mode": 0,
+  "tx_power": 20,
+  "auto_reboot_hours": 0,
+  "github_owner": "machvanthuong06-cmd",
+  "github_repo": "proxyspeed-totolink-esp32c5",
+  "ota_url": "https://proxyspeed.click/version.json",
+  "web_url": "https://proxyspeed.click/esp32_ui.html"
+}
